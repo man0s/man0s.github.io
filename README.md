@@ -13,8 +13,11 @@ Add a Markdown file to `src/content/blog/`. The file name becomes the URL.
     title: Hello, world
     description: One sentence for search results and link previews.
     date: 2026-12-30
+    tags: [kubernetes, side-projects]
     draft: true
     ---
+
+Tags are optional. Each one gets its own page at `/blog/tags/<tag>/`.
 
 Drafts are visible in `npm run dev` but never published. Remove `draft: true` to publish.
 

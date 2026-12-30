@@ -9,5 +9,8 @@ export async function getPosts() {
 export const formatDate = (date: Date) =>
   date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
-export const readingMinutes = (post: CollectionEntry<"blog">) =>
-  Math.max(1, Math.round((post.body ?? "").split(/\s+/).length / 220));
+/** Counts the words people read, not the markup and scripts of diagrams. */
+export const readingMinutes = (post: CollectionEntry<"blog">) => {
+  const text = (post.body ?? "").replace(/<script[\s\S]*?<\/script>|<[^>]+>/g, " ");
+  return Math.max(1, Math.round(text.trim().split(/\s+/).length / 220));
+};

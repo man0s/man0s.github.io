@@ -8,8 +8,16 @@ interface Props {
   title?: string;
   description: string;
   type?: "website" | "article";
+  image?: string;
+  imageAlt?: string;
 }
-const { title, description, type = "website" } = Astro.props;
+const {
+  title,
+  description,
+  type = "website",
+  image: imagePath = "/og.png",
+  imageAlt = `The words ${motto.join(" ")} beside an aeroplane window with clouds outside.`,
+} = Astro.props;
 const fullTitle = title ? `${title} | Emmanouil “Manos” Katefidis` : `Emmanouil “Manos” Katefidis | ${motto.join(" ")}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const palettes = names
@@ -19,7 +27,7 @@ const palettes = names
   })
   .join("");
 const backgrounds = Object.fromEntries(names.map((name) => [name, weathers[name].bg]));
-const image = new URL("/og.png", Astro.site);
+const image = new URL(imagePath, Astro.site);
 ---
 <!doctype html>
 <html lang="en" data-weather="daylight">
@@ -48,7 +56,7 @@ const image = new URL("/og.png", Astro.site);
     <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`The words ${motto.join(" ")} beside an aeroplane window with clouds outside.`} />
+    <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title="Emmanouil “Manos” Katefidis" href="/rss.xml" />

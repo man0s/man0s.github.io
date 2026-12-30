@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import Tags from "./Tags.astro";
 import { formatDate, readingMinutes } from "../posts";
 
 interface Props {
@@ -22,6 +23,7 @@ for (let x = 0; x < 96; ) {
   <div class="trip">
     <h2><a href={`/blog/${post.id}/`}>{post.data.title}</a></h2>
     <p>{post.data.description}</p>
+    <Tags tags={post.data.tags} />
   </div>
   <dl>
     <div><dt>Flight</dt><dd>MK {String(flight).padStart(3, "0")}</dd></div>

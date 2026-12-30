@@ -2,6 +2,7 @@
 title: Hello, world
 description: A new site, and a place to write things down.
 date: 2026-12-30
+tags: [hello, world]
 ---
 
 Every engineer's first program says this, so my first post does too.
