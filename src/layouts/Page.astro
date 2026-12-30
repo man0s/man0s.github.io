@@ -6,6 +6,7 @@ import Header from "../components/Header.astro";
 type Props = ComponentProps<typeof Base>;
 ---
 <Base {...Astro.props}>
+  <slot name="head" slot="head" />
   <Header />
   <main class="article">
     <slot />

@@ -1,7 +1,9 @@
 ---
 import Page from "../layouts/Page.astro";
+import Board from "../components/Board.astro";
 ---
-<Page title="Page not found" description="This page doesn’t exist.">
-  <h1>This page doesn’t exist.</h1>
-  <p>The link may be old or mistyped. <a href="/">Go to the homepage</a></p>
+<Page title="Page not found" description="This flight is cancelled.">
+  <h1>This flight is cancelled.</h1>
+  <p>The page was moved, mistyped or never left the gate. These ones still fly:</p>
+  <Board />
 </Page>

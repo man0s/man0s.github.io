@@ -1,0 +1,79 @@
+---
+import { getPosts } from "../posts";
+
+const WIDTHS = { number: 6, to: 25, status: 9 };
+const fit = (text: string, width: number) => [...text.toUpperCase().slice(0, width).padEnd(width)];
+
+const posts = await getPosts();
+const rows = [
+  { number: "MK 404", to: "This page", status: "Cancelled", href: undefined },
+  ...posts.slice(0, 3).map((post, i) => ({
+    number: `MK ${String(posts.length - i).padStart(3, "0")}`,
+    to: post.data.title,
+    status: i === 0 ? "Boarding" : "On time",
+    href: `/blog/${post.id}/`,
+  })),
+  { number: "MK 000", to: "Homepage", status: "On time", href: "/" },
+];
+---
+<ul class="board">
+  {rows.map((row) => (
+    <li class:list={{ cancelled: !row.href }}>
+      {row.href ? <a href={row.href}>{row.to}</a> : <span class="said">This page: cancelled</span>}
+      {(["number", "to", "status"] as const).map((column) => (
+        <span class={column} aria-hidden="true">{fit(row[column], WIDTHS[column]).map((letter) => <i data-letter={letter} />)}</span>
+      ))}
+    </li>
+  ))}
+</ul>
+<script>
+  const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
+  /** The upper half falls with the old letter, then the lower half lands with the new one. */
+  async function flip(cell: HTMLElement, letter: string) {
+    const fall = (pseudoElement: string, from: number, to: number) =>
+      cell.animate({ transform: [`rotateX(${from}deg)`, `rotateX(${to}deg)`] }, { duration: 55, pseudoElement }).finished;
+    await fall("::before", 0, -90);
+    cell.dataset.letter = letter;
+    await fall("::after", 90, 0);
+  }
+
+  async function spell(cells: HTMLElement[], text: string, turns: number) {
+    const letters = [...text.toUpperCase().slice(0, cells.length).padEnd(cells.length)];
+    await Promise.all(cells.map(async (cell, i) => {
+      if (cell.dataset.letter === letters[i]) return;
+      await wait(i * 25);
+      for (let n = 0; n < turns; n++) await flip(cell, LETTERS[Math.floor(Math.random() * LETTERS.length)]);
+      await flip(cell, letters[i]);
+    }));
+  }
+
+  const board = document.querySelector<HTMLElement>(".board")!;
+  const cellsOf = (row: Element, column: string) => [...row.querySelectorAll<HTMLElement>(`.${column} i`)];
+  const textOf = (cells: HTMLElement[]) => cells.map((cell) => cell.dataset.letter).join("");
+
+  let wanted = location.pathname;
+  try { wanted = decodeURI(wanted); } catch { /* keep it as it is */ }
+  wanted = wanted.replace(/^\/|\/$|\.html$/g, "").replace(/[-_/]+/g, " ").trim();
+  const cancelled = board.querySelector(".cancelled")!;
+  const to = cellsOf(cancelled, "to");
+  const target = wanted && wanted !== "404" ? wanted : "This page";
+
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    [...target.toUpperCase().slice(0, to.length).padEnd(to.length)].forEach((letter, i) => (to[i].dataset.letter = letter));
+  } else {
+    const jobs = [...board.children].flatMap((row, r) => ["number", "to", "status"].map((column) => {
+      const cells = cellsOf(row, column);
+      const text = row !== cancelled ? textOf(cells) : column === "to" ? target : column === "status" ? "On time" : textOf(cells);
+      cells.forEach((cell) => (cell.dataset.letter = " "));
+      return wait(r * 180).then(() => spell(cells, text, 3));
+    }));
+    cancelled.classList.remove("cancelled");
+    // Good news first.
+    Promise.all(jobs).then(() => wait(700)).then(() => {
+      cancelled.classList.add("cancelled");
+      return spell(cellsOf(cancelled, "status"), "Cancelled", 4);
+    });
+  }
+</script>

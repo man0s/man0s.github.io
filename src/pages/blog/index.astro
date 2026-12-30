@@ -9,4 +9,5 @@ const posts = await getPosts();
   <ul class="passes">
     {posts.map((post, i) => <BoardingPass post={post} flight={posts.length - i} />)}
   </ul>
+  <p class="back">Never miss a flight: <a href="/rss.xml">follow by RSS</a></p>
 </Page>

@@ -4,6 +4,9 @@ import DitherPhoto from "../components/DitherPhoto.astro";
 import { motto } from "../motto";
 import Header from "../components/Header.astro";
 import Window from "../components/Window.astro";
+import { getPosts } from "../posts";
+
+const [latest] = await getPosts();
 
 const person = {
   "@context": "https://schema.org",
@@ -26,10 +29,13 @@ const person = {
     <Window />
     <div class="hello">
       <DitherPhoto />
-      <p>
-        Solutions Architect at <span class="nowrap">Mercedes-Benz</span> in Stuttgart. I make the cloud boring so
-        other engineers can do the exciting stuff.
-      </p>
+      <div>
+        <p>
+          Solutions Architect at <span class="nowrap">Mercedes-Benz</span> in Stuttgart. I make the cloud boring so
+          other engineers can do the exciting stuff.
+        </p>
+        {latest && <p class="latest">Latest post: <a href={`/blog/${latest.id}/`}>{latest.data.title}</a></p>}
+      </div>
     </div>
   </main>
 </Base>
