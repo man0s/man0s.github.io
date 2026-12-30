@@ -140,7 +140,7 @@ body:has(.flight) { display: flex; flex-direction: column; min-height: 100svh; }
 .pause:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
 
 /* Blog list: every post is a boarding pass. */
-.article:has(.passes) { max-width: 72rem; }
+.article:has(.passes) { max-width: 72rem; font-size: 1.25rem; }
 .article .passes { display: grid; gap: 1.5rem; margin-top: 2.5rem; padding: 0; list-style: none; }
 .pass {
   --notch: 0.75rem;
@@ -179,7 +179,8 @@ body:has(.flight) { display: flex; flex-direction: column; min-height: 100svh; }
   padding: 1.75rem var(--gutter);
 }
 .home-link { font-weight: 700; text-decoration: none; }
-.article { max-width: 46rem; padding: clamp(2rem, 6vw, 5rem) var(--gutter) 6rem; }
+/* Wide screens get a wider column and larger text, so lines stay readable. */
+.article { max-width: clamp(46rem, 62vw, 76rem); font-size: clamp(1.25rem, 0.6rem + 0.75vw, 1.625rem); padding: clamp(2rem, 6vw, 5rem) var(--gutter) 6rem; }
 .article h1, .article h2, .article h3 { font-weight: 800; font-stretch: 85%; letter-spacing: -0.02em; line-height: 1.05; text-wrap: balance; }
 .article h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); }
 .article h2 { margin-top: 3rem; font-size: 2rem; }
