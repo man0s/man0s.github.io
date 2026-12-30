@@ -1,0 +1,212 @@
+@view-transition { navigation: auto; }
+
+:root { --gutter: clamp(1.25rem, 4vw, 4rem); } /* colours come from src/weather.ts */
+
+*, *::before, *::after { box-sizing: border-box; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+
+body {
+  position: relative;
+  isolation: isolate;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  transition: color 0.6s, background-color 0.6s;
+  font: 500 1.25rem/1.45 var(--font-archivo);
+}
+
+a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+a:hover { text-decoration-thickness: 4px; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 5px; }
+
+.nowrap { white-space: nowrap; }
+.links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; list-style: none; font-weight: 700; }
+.links a { display: inline-block; padding: 0.375rem 0; }
+
+/* Homepage */
+body:has(.flight) { display: flex; flex-direction: column; min-height: 100svh; }
+.flight {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  gap: 1rem 5vw;
+  padding: 0 var(--gutter) 1.5rem;
+}
+.flight h1 {
+  margin-left: -0.03em; /* optical alignment with the text below */
+  font-size: min(14.5vw, 23svh);
+  font-weight: 800;
+  font-stretch: 78%;
+  letter-spacing: -0.025em;
+  line-height: 0.88;
+  text-transform: uppercase;
+}
+.flight h1 span { display: block; }
+.punch { color: var(--punch); }
+.hello { grid-area: 2 / 1; display: flex; align-items: center; gap: 1.5rem; }
+.hello p { max-width: 27em; font-size: 1.375rem; line-height: 1.35; }
+.photo { position: relative; flex: none; width: min(10rem, 17svh); aspect-ratio: 1; }
+.photo img { display: block; width: 100%; height: 100%; }
+.photo canvas { position: absolute; inset: 0; image-rendering: pixelated; }
+
+/* The aeroplane window: moulded wall, frame, then glass with the sky and the shade. */
+.window {
+  --wall: color-mix(in oklab, var(--bg) 88%, #fff);
+  --dim: color-mix(in oklab, var(--bg) 82%, #000);
+  --lit: color-mix(in oklab, var(--bg) 55%, #fff);
+  grid-area: 1 / 2;
+  height: min(83svh - 8.75rem, 50vw); /* what the header and intro leave over */
+  aspect-ratio: 0.72;
+  padding: min(3.6svh, 2.5vw);
+  border-radius: 44% / 33%;
+  background: linear-gradient(165deg, var(--dim), var(--wall) 45%, var(--lit));
+  box-shadow: inset 0 0.5rem 1.25rem rgb(0 0 0 / 0.16), 0 1px 0 var(--lit);
+}
+.frame {
+  height: 100%;
+  padding: 4.5%;
+  border-radius: 42% / 31%;
+  background: linear-gradient(165deg, var(--lit), var(--wall) 60%, var(--dim));
+  box-shadow: 0 0.4rem 1rem rgb(0 0 0 / 0.2);
+}
+.glass { position: relative; isolation: isolate; height: 100%; overflow: hidden; border-radius: 41% / 30%; background: var(--bg); }
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0.6rem 1.4rem rgb(0 0 0 / 0.38), inset 0 0 0 2px rgb(0 0 0 / 0.18);
+  pointer-events: none;
+}
+.sky { display: block; width: 100%; height: 100%; }
+.shade {
+  --pull: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(var(--dim), var(--lit) 30%, var(--wall));
+  box-shadow: 0 0.3rem 0.8rem rgb(0 0 0 / 0.3);
+  translate: 0 calc((var(--pull) - 1) * 86%);
+  transition: translate 0.45s cubic-bezier(0.3, 0.8, 0.3, 1);
+  cursor: grab;
+  touch-action: none;
+}
+.shade[hidden] { display: none; }
+.shade.held { transition: none; cursor: grabbing; }
+.shade:focus-visible { outline-offset: -8px; }
+.shade span {
+  position: absolute;
+  bottom: 4%;
+  left: 35%;
+  width: 30%;
+  height: 0.5rem;
+  border-radius: 1rem;
+  background: var(--dim);
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.35), 0 1px 0 var(--lit);
+}
+
+.cabin { grid-area: 2 / 2; display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; font-size: 1.0625rem; }
+.belt {
+  --belt-gap: var(--bg);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.75rem 0.375rem 0.5rem;
+  border-radius: 0.375rem;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s, visibility 0.6s;
+}
+.belt svg { width: 1.75rem; height: 1.75rem; fill: currentColor; }
+/* Bumpy weather switches the sign on. */
+:is([data-weather="rain"], [data-weather="snow"]) .belt { --belt-gap: #ffb454; opacity: 1; visibility: visible; background: #ffb454; color: #1b1405; font-weight: 700; box-shadow: 0 0 1.5rem rgb(255 180 84 / 0.55); }
+.pause {
+  margin-left: auto;
+  padding: 0.375rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.pause:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+
+/* Blog list: every post is a boarding pass. */
+.article:has(.passes) { max-width: 72rem; }
+.article .passes { display: grid; gap: 1.5rem; margin-top: 2.5rem; padding: 0; list-style: none; }
+.pass {
+  --notch: 0.75rem;
+  --stub: 17rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--stub);
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 0.75rem;
+  /* Two bites where the stub tears off. */
+  mask:
+    radial-gradient(circle at calc(100% - var(--stub)) 0, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat,
+    radial-gradient(circle at calc(100% - var(--stub)) 100%, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat;
+}
+.pass .trip { grid-row: span 2; padding: 2rem 2.25rem; }
+.article .pass h2 { margin: 0; }
+.pass a { text-decoration: none; }
+.pass a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.pass:hover a { text-decoration: underline; text-decoration-thickness: 3px; }
+.pass:has(:focus-visible) { outline: 3px solid var(--punch); outline-offset: -6px; }
+.pass a:focus-visible { outline: none; }
+.article .pass .trip p { margin-top: 0.75rem; }
+.pass dl { display: grid; gap: 0.625rem; margin: 0; padding: 1.75rem 1.5rem 1rem; border-left: 2px dashed; }
+.pass dt { font-size: 0.875rem; line-height: 1.2; }
+.pass dd { margin: 0; font-weight: 700; line-height: 1.25; }
+.pass .code { grid-column: 2; width: 100%; height: 3.25rem; padding: 0 1.5rem 1.25rem; border-left: 2px dashed; fill: currentColor; }
+
+/* Blog and other pages */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem 2rem;
+  padding: 1.75rem var(--gutter);
+}
+.home-link { font-weight: 700; text-decoration: none; }
+.article { max-width: 46rem; padding: clamp(2rem, 6vw, 5rem) var(--gutter) 6rem; }
+.article h1, .article h2, .article h3 { font-weight: 800; font-stretch: 85%; letter-spacing: -0.02em; line-height: 1.05; text-wrap: balance; }
+.article h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); }
+.article h2 { margin-top: 3rem; font-size: 2rem; }
+.article h3 { margin-top: 2rem; font-size: 1.5rem; }
+.article :is(p, ul, ol, pre, blockquote) { margin-top: 1.25rem; }
+.article :is(ul, ol) { padding-left: 1.5rem; }
+.article img { max-width: 100%; height: auto; }
+.article blockquote { margin-inline: 0; font-size: 1.5rem; font-weight: 700; }
+.article code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.875em; overflow-wrap: anywhere; }
+.article pre { margin-bottom: 0; padding: 1.25rem; overflow-x: auto; background: #14181d !important; /* beats the inline syntax theme */ }
+.article pre code { overflow-wrap: normal; }
+.article .back { margin-top: 4rem; font-weight: 700; }
+
+@media (max-width: 47.99rem), (orientation: portrait) {
+  .links { column-gap: 1.25rem; }
+  .bar { padding-block: 1.25rem 0.75rem; row-gap: 0.25rem; }
+  .flight { display: flex; flex-direction: column; align-items: stretch; gap: 1.75rem; padding-bottom: 1.5rem; }
+  .flight h1 { font-size: 23.5vw; }
+  .window { width: min(68vw, 30rem); height: auto; padding: min(4.8vw, 2.1rem); margin-inline: auto; }
+  .hello { order: 1; gap: 1.25rem; }
+  .hello p { font-size: 1.125rem; }
+  .photo { width: 7rem; }
+  .cabin { min-height: 2.5rem; }
+}
+
+@media (max-width: 45rem) {
+  .pass {
+    grid-template-columns: minmax(0, 1fr);
+    mask: none;
+  }
+  .pass .trip { grid-row: auto; padding: 1.5rem 1.5rem 1.25rem; }
+  .pass dl { grid-template-columns: repeat(2, auto); padding-block: 1.25rem; border-left: 0; border-top: 2px dashed; }
+  .pass .code { grid-column: 1; border-left: 0; }
+}

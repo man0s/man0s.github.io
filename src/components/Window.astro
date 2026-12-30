@@ -1,0 +1,106 @@
+<div class="window">
+  <div class="frame">
+    <div class="glass">
+      <canvas class="sky" aria-hidden="true"></canvas>
+      <button class="shade" type="button" hidden aria-label="Pull down the shade to change the weather"><span></span></button>
+    </div>
+  </div>
+</div>
+<div class="cabin">
+  <p class="belt">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="6" r="3.500"/><path d="M8.500 12.500c0-3 7-3 7 0V20h7.500l3 8h-3.500L20.500 23.500H11a2.500 2.500 0 0 1-2.500-2.500z"/><path d="M5 11v14.500h9" fill="none" stroke="currentColor" stroke-width="2.200"/><path d="m8 21 9-4" fill="none" stroke="var(--belt-gap)" stroke-width="2"/></svg>
+    <span>Fasten seat belt</span>
+  </p>
+  <button class="pause" type="button" hidden>Pause</button>
+</div>
+
+<script>
+  import { createSky } from "../sky";
+  import { names, weathers, type WeatherName } from "../weather";
+
+  const root = document.documentElement;
+  const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
+  const glass = find(".glass");
+  const shade = find<HTMLButtonElement>(".shade");
+  const pause = find<HTMLButtonElement>(".pause");
+
+  let current = root.dataset.weather as WeatherName;
+  const sky = createSky(find<HTMLCanvasElement>(".sky"), current);
+
+  const show = (name: WeatherName) => {
+    current = name;
+    root.dataset.weather = name;
+    try {
+      sessionStorage.setItem("weather", name);
+    } catch {} // storage can be blocked; the weather still changes
+    document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content = weathers[name].bg;
+    sky?.set(name);
+  };
+
+  // The shade: drag it down or press it, and the weather is different when it opens.
+  const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+  const pull = (amount: number) => shade.style.setProperty("--pull", String(amount));
+  let busy = false;
+  let grabbed: number | null = null;
+  let dragged = 0;
+
+  async function change() {
+    if (busy) return;
+    busy = true;
+    pull(1);
+    await wait(480);
+    show(names[(names.indexOf(current) + 1) % names.length]);
+    await wait(320);
+    pull(0);
+    busy = false;
+  }
+  function release(change_: boolean) {
+    grabbed = null;
+    shade.classList.remove("held");
+    if (change_) change();
+    else pull(0);
+  }
+  shade.addEventListener("pointerdown", (e) => {
+    if (busy) return;
+    grabbed = e.clientY;
+    dragged = 0;
+    shade.classList.add("held");
+    shade.setPointerCapture(e.pointerId);
+  });
+  shade.addEventListener("pointermove", (e) => {
+    if (grabbed === null) return;
+    dragged = e.clientY - grabbed;
+    pull(Math.max(0, Math.min(1, dragged / (glass.clientHeight * 0.86))));
+  });
+  shade.addEventListener("pointerup", () => {
+    if (grabbed !== null) release(Math.abs(dragged) < 6 || dragged > glass.clientHeight * 0.3);
+  });
+  shade.addEventListener("pointercancel", () => grabbed !== null && release(false));
+  // Pointer presses are handled above; this is for keyboards and screen readers.
+  shade.addEventListener("click", (e) => e.detail === 0 && change());
+  shade.hidden = false;
+
+  if (sky) {
+    let playing = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const update = () => {
+      if (playing) sky.play();
+      else sky.pause();
+      pause.textContent = playing ? "Pause" : "Play";
+    };
+    pause.addEventListener("click", () => {
+      playing = !playing;
+      update();
+    });
+    pause.hidden = false;
+    update();
+
+    let from: { x: number; y: number } | null = null;
+    addEventListener("pointermove", (e) => {
+      if (playing && from && grabbed === null) sky.blow((e.clientX - from.x) / innerHeight, (from.y - e.clientY) / innerHeight);
+      from = { x: e.clientX, y: e.clientY };
+    }, { passive: true });
+    const lift = () => (from = null);
+    addEventListener("pointerup", lift);
+    addEventListener("pointercancel", lift);
+  }
+</script>

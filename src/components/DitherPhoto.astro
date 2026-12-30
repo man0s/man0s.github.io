@@ -1,0 +1,111 @@
+---
+import { Image } from "astro:assets";
+import portrait from "../assets/portrait.jpg";
+---
+<div class="photo">
+  <Image src={portrait} alt="Manos, smiling, in front of a green wooden gate with a tiled roof" width={320} height={320} densities={[1, 2]} loading="eager" />
+  <canvas aria-hidden="true"></canvas>
+</div>
+
+<script>
+  // Redraws the photo with a few flat colours from the current weather. Hover or tap to see the real one.
+  const BAYER = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22,
+    3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21];
+  const SETTLE = 1.4; // seconds of static before the face appears
+
+  const root = document.documentElement;
+  const box = document.querySelector<HTMLElement>(".photo")!;
+  const img = box.querySelector("img")!;
+  const canvas = box.querySelector("canvas")!;
+  const context = canvas.getContext("2d", { willReadFrequently: true })!;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let n = 0;
+  let light = new Float32Array(0);
+  let noise = new Float32Array(0);
+  let age = still ? SETTLE : 0;
+  let hover = 0;
+  let over = false;
+  let at = { x: 0.5, y: 0.5 };
+  let last = 0;
+  let frame = 0;
+
+  const rgb = (name: string) => {
+    const hex = getComputedStyle(root).getPropertyValue(name).trim();
+    return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  };
+  const brightness = ([r, g, b]: number[]) => r * 0.299 + g * 0.587 + b * 0.114;
+
+  function measure() {
+    // One dot is a whole number of screen pixels, so the pattern stays even.
+    const dot = Math.max(2, Math.round(1.5 * devicePixelRatio)) / devicePixelRatio;
+    n = Math.floor(box.clientWidth / dot);
+    if (!n) return;
+    canvas.width = canvas.height = n;
+    canvas.style.width = canvas.style.height = `${n * dot}px`;
+    context.imageSmoothingQuality = "high";
+    context.drawImage(img, 0, 0, n, n);
+    const { data } = context.getImageData(0, 0, n, n);
+    light = Float32Array.from({ length: n * n }, (_, i) => brightness([data[i * 4], data[i * 4 + 1], data[i * 4 + 2]]) / 255);
+    const sorted = light.slice().sort();
+    const [low, high] = [sorted[Math.floor(n * n * 0.04)], sorted[Math.floor(n * n * 0.93)]];
+    light = light.map((v) => Math.max(0, Math.min(1, (v - low) / (high - low))) ** 0.85);
+    noise = light.map(() => Math.random());
+  }
+
+  function draw() {
+    if (!n) return;
+    const [ink, bg, punch] = ["--ink", "--bg", "--punch"].map(rgb);
+    const [dark, bright] = brightness(ink) < brightness(bg) ? [ink, bg] : [bg, ink];
+    const out = context.createImageData(n, n);
+    for (let i = 0; i < n * n; i++) {
+      const x = i % n;
+      const y = Math.floor(i / n);
+      const threshold = (BAYER[(y % 8) * 8 + (x % 8)] + 0.5) / 64;
+      const settled = age / SETTLE > 0.25 + noise[i] * 0.75;
+      const v = settled ? light[i] : Math.random();
+      const c = v > 0.5 ? (v - 0.5) * 2 > threshold ? bright : punch : v * 2 > threshold ? punch : dark;
+      const away = Math.hypot(x / n - at.x, y / n - at.y);
+      const shown = hover * 1.5 > away + noise[i] * 0.12 + 0.001;
+      out.data.set([c[0], c[1], c[2], shown ? 0 : 255], i * 4);
+    }
+    context.putImageData(out, 0, 0);
+  }
+
+  function loop(now: number) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    age = Math.min(SETTLE, age + dt);
+    const goal = over ? 1 : 0;
+    hover = still ? goal : hover + Math.sign(goal - hover) * Math.min(Math.abs(goal - hover), dt * 2);
+    draw();
+    frame = age < SETTLE || hover !== goal ? requestAnimationFrame(loop) : 0;
+  }
+  const start = () => {
+    if (frame) return;
+    last = performance.now();
+    frame = requestAnimationFrame(loop);
+  };
+
+  const enter = (e: PointerEvent) => {
+    const r = box.getBoundingClientRect();
+    if (!over) at = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+    over = e.pointerType === "mouse" ? true : !over;
+    start();
+  };
+  box.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && enter(e));
+  box.addEventListener("pointerleave", (e) => {
+    if (e.pointerType !== "mouse") return;
+    over = false;
+    start();
+  });
+  box.addEventListener("click", (e) => (e as PointerEvent).pointerType !== "mouse" && enter(e as PointerEvent));
+
+  img.decode().catch(() => {}).then(() => {
+    new ResizeObserver(() => {
+      measure();
+      start();
+    }).observe(box);
+    new MutationObserver(start).observe(root, { attributeFilter: ["data-weather"] });
+  });
+</script>

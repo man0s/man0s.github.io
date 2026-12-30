@@ -1,0 +1,12 @@
+---
+import Page from "../../layouts/Page.astro";
+import BoardingPass from "../../components/BoardingPass.astro";
+import { getPosts } from "../../posts";
+const posts = await getPosts();
+---
+<Page title="Blog" description="Notes on cloud platforms and side projects by Emmanouil “Manos” Katefidis.">
+  <h1>Blog</h1>
+  <ul class="passes">
+    {posts.map((post, i) => <BoardingPass post={post} flight={posts.length - i} />)}
+  </ul>
+</Page>

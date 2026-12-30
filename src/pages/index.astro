@@ -1,0 +1,35 @@
+---
+import Base from "../layouts/Base.astro";
+import DitherPhoto from "../components/DitherPhoto.astro";
+import { motto } from "../motto";
+import Header from "../components/Header.astro";
+import Window from "../components/Window.astro";
+
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Emmanouil Katefidis",
+  alternateName: "Manos Katefidis",
+  url: "https://man0s.github.io/",
+  jobTitle: "Solutions Architect",
+  worksFor: { "@type": "Organization", name: "Mercedes-Benz Group AG" },
+  sameAs: ["https://www.linkedin.com/in/man0s", "https://github.com/man0s"],
+};
+---
+<Base
+  description="Emmanouil “Manos” Katefidis is a Solutions Architect at Mercedes-Benz in Stuttgart, working on cloud platforms."
+>
+  <script is:inline type="application/ld+json" slot="head" set:html={JSON.stringify(person)} />
+  <Header />
+  <main class="flight">
+    <h1>{motto.map((line, i) => <Fragment><span class:list={{ punch: i === motto.length - 1 }}>{line}</span>{" "}</Fragment>)}</h1>
+    <Window />
+    <div class="hello">
+      <DitherPhoto />
+      <p>
+        Solutions Architect at <span class="nowrap">Mercedes-Benz</span> in Stuttgart. I make the cloud boring so
+        other engineers can do the exciting stuff.
+      </p>
+    </div>
+  </main>
+</Base>

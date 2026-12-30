@@ -1,0 +1,13 @@
+---
+import type { ComponentProps } from "astro/types";
+import Base from "./Base.astro";
+import Header from "../components/Header.astro";
+
+type Props = ComponentProps<typeof Base>;
+---
+<Base {...Astro.props}>
+  <Header />
+  <main class="article">
+    <slot />
+  </main>
+</Base>

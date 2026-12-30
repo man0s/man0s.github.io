@@ -1,0 +1,62 @@
+---
+import { Font } from "astro:assets";
+import "../styles/global.css";
+import { motto } from "../motto";
+import { names, weathers } from "../weather";
+
+interface Props {
+  title?: string;
+  description: string;
+  type?: "website" | "article";
+}
+const { title, description, type = "website" } = Astro.props;
+const fullTitle = title ? `${title} | Emmanouil “Manos” Katefidis` : `Emmanouil “Manos” Katefidis | ${motto.join(" ")}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const palettes = names
+  .map((name) => {
+    const { bg, ink, punch } = weathers[name];
+    return `[data-weather="${name}"]{--bg:${bg};--ink:${ink};--punch:${punch}}`;
+  })
+  .join("");
+const backgrounds = Object.fromEntries(names.map((name) => [name, weathers[name].bg]));
+const image = new URL("/og.png", Astro.site);
+---
+<!doctype html>
+<html lang="en" data-weather="daylight">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content={weathers.daylight.bg} />
+    <style is:inline set:html={palettes}></style>
+    <script is:inline define:vars={{ backgrounds }}>
+      // Runs before first paint. New weather on every visit and refresh, but not while clicking around.
+      const kept = sessionStorage.getItem("weather");
+      const reloaded = performance.getEntriesByType("navigation")[0]?.type === "reload";
+      const options = Object.keys(backgrounds).filter((name) => name !== kept);
+      const name = kept in backgrounds && !reloaded ? kept : options[Math.floor(Math.random() * options.length)];
+      sessionStorage.setItem("weather", name);
+      document.documentElement.dataset.weather = name;
+      document.querySelector('meta[name="theme-color"]').content = backgrounds[name];
+    </script>
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`The words ${motto.join(" ")} beside an aeroplane window with clouds outside.`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title="Emmanouil “Manos” Katefidis" href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <Font cssVariable="--font-archivo" preload />
+    <slot name="head" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

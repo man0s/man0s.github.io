@@ -1,0 +1,10 @@
+---
+import { getPosts } from "../posts";
+const hasPosts = (await getPosts()).length > 0;
+---
+<ul class="links">
+  {hasPosts && <li><a href="/blog/">Blog</a></li>}
+  <li><a href="https://github.com/man0s" rel="me">GitHub</a></li>
+  <li><a href="https://www.linkedin.com/in/man0s" rel="me">LinkedIn</a></li>
+  <li><a href="mailto:e.katefidis@outlook.com">Email</a></li>
+</ul>
