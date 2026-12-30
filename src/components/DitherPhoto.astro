@@ -24,9 +24,6 @@ import portrait from "../assets/portrait.jpg";
   let light = new Float32Array(0);
   let noise = new Float32Array(0);
   let age = still ? SETTLE : 0;
-  let hover = 0;
-  let over = false;
-  let at = { x: 0.5, y: 0.5 };
   let last = 0;
   let frame = 0;
 
@@ -65,9 +62,7 @@ import portrait from "../assets/portrait.jpg";
       const settled = age / SETTLE > 0.25 + noise[i] * 0.75;
       const v = settled ? light[i] : Math.random();
       const c = v > 0.5 ? (v - 0.5) * 2 > threshold ? bright : punch : v * 2 > threshold ? punch : dark;
-      const away = Math.hypot(x / n - at.x, y / n - at.y);
-      const shown = hover * 1.5 > away + noise[i] * 0.12 + 0.001;
-      out.data.set([c[0], c[1], c[2], shown ? 0 : 255], i * 4);
+      out.data.set([c[0], c[1], c[2], 255], i * 4);
     }
     context.putImageData(out, 0, 0);
   }
@@ -76,10 +71,8 @@ import portrait from "../assets/portrait.jpg";
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     age = Math.min(SETTLE, age + dt);
-    const goal = over ? 1 : 0;
-    hover = still ? goal : hover + Math.sign(goal - hover) * Math.min(Math.abs(goal - hover), dt * 2);
     draw();
-    frame = age < SETTLE || hover !== goal ? requestAnimationFrame(loop) : 0;
+    frame = age < SETTLE ? requestAnimationFrame(loop) : 0;
   }
   const start = () => {
     if (frame) return;
@@ -87,19 +80,10 @@ import portrait from "../assets/portrait.jpg";
     frame = requestAnimationFrame(loop);
   };
 
-  const enter = (e: PointerEvent) => {
-    const r = box.getBoundingClientRect();
-    if (!over) at = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
-    over = e.pointerType === "mouse" ? true : !over;
-    start();
-  };
-  box.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && enter(e));
-  box.addEventListener("pointerleave", (e) => {
-    if (e.pointerType !== "mouse") return;
-    over = false;
-    start();
+  // Hovering fades to the real photo in CSS. Touch screens have no hover, so a tap toggles it.
+  box.addEventListener("click", (e) => {
+    if ((e as PointerEvent).pointerType !== "mouse") box.classList.toggle("real");
   });
-  box.addEventListener("click", (e) => (e as PointerEvent).pointerType !== "mouse" && enter(e as PointerEvent));
 
   img.decode().catch(() => {}).then(() => {
     new ResizeObserver(() => {
