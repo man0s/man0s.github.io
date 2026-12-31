@@ -1,17 +1,17 @@
 ---
-title: My TV had a race condition
-description: LG patched the jsserver hole, then patched the patch. My TV is rooted, and the fix that got it there was a small patch of my own.
+title: LG patched the patch. So did I.
+description: LG closed the jsserver hole twice. My TV is rooted anyway, thanks to a race condition and a small patch of my own.
 date: 2026-11-29
 tags: [webos, lg, rooting, security]
 image: /blog/lgtv/preview.png
-imageAlt: "My TV had a race condition, next to a terminal confirming root."
+imageAlt: "LG patched the patch. So did I. Next to a terminal confirming root."
 ---
 
-My television is an LG 55NANO756QC on webOS 7.6.0. It plays Plex and YouTube, and for a long time that was all it was willing to do.
+A while back I watched the [Gamers Nexus video on LG smart TVs](https://www.youtube.com/watch?v=6IFVTcM28KA) and the [reporting that followed](https://arstechnica.com/gadgets/2026/09/lg-tv-shown-capable-of-tracking-user-activity-even-when-offline/): sets scanning the local network, fingerprinting what's on screen, and in the worst cases logging audio while they look switched off. LG denied the worst of it. I never looked at my television the same way again. It wasn't a television any more. It was a computer that phones home, sitting above my sofa.
+
+Mine is an LG 55NANO756QC on webOS 7.6.0, and it plays Plex and YouTube. For a long time that was all it was willing to do.
 
 I didn't want much. The [Homebrew Channel](https://www.webosbrew.org/): sideloaded apps, a YouTube client without ads, a terminal on the big screen. And the principle: it's my TV, in my living room, on my network.
-
-The click came earlier, though. A while back I watched the [Gamers Nexus video on LG smart TVs](https://www.youtube.com/watch?v=6IFVTcM28KA) and the [reporting that followed](https://arstechnica.com/gadgets/2026/09/lg-tv-shown-capable-of-tracking-user-activity-even-when-offline/): sets scanning the local network, fingerprinting what's on screen, and in the worst cases logging audio while they look switched off. LG denied the worst of it. I still never looked at the TV the same way again. It wasn't a television any more. It was a computer that phones home, sitting above my sofa.
 
 The way in is public. [SlopBro](https://github.com/throwaway96/slopbro), by throwaway96, is a proof of concept for a hole in LG's `jsserver`. SlopBro proper had already failed on my TV, which is what a patch feels like from the outside. So on Sunday 29 November I turned up with a [fork](https://github.com/Adept22/slopbro-lgpsve-2445) that adds a race, and one question: would this one work?
 
@@ -62,6 +62,9 @@ The bug has a name as old as Unix: TOCTOU, time-of-check to time-of-use. The che
 
 A `k3uN` link points at the trusted Dev Mode service when `realpathSync()` looks at it. A moment later, when `chdir()` and the module loader look at the same name, it points at my payload. The check says yes to one object. The code loads another.
 
+<details>
+<summary>The four things that fought me, and the plumbing that beat them</summary>
+
 The details took longer than the idea. From the fork's notes:
 
 - **Not directly in sticky `/tmp`.** Symlinks sitting straight in `/tmp` were rejected even when they resolved correctly. Inside a fresh non-sticky directory (`/tmp/slopbro-race-<run-id>/`) the same links worked. Protected-symlink behaviour, most likely.
@@ -72,6 +75,8 @@ The details took longer than the idea. From the fork's notes:
 The plumbing: `--race-lgpsve2445` opens SSH as `prisoner` on port 9922 (the Dev Mode account I already had), uploads a flipper (`flipper.js`, Node, with a shell fallback using atomic `mv -fT`) and starts it. The flipper preallocates a fresh directory of links.
 
 The TV runs `race.html`, which prechecks the trusted path and one static link, then calls jsserver with `k3uN`. Each call also writes a token `k3cN` so the flipper knows to advance. The flipper alternates the current link between trusted and payload - `symlink()`, then `rename()` - as fast as it can. When the check lands on trusted and the load lands on payload, `race-service.js` runs as uid 0 and starts autoroot.
+
+</details>
 
 ## Two bugs between me and root
 
@@ -100,7 +105,11 @@ The fix was small. I added a `lexists()` that asks about the link itself, not wh
 
 Then `wait_until_ready()` used it for the first and last preallocated name, `k3u0` and `k3u{attempts-1}`. The second run rooted in seconds: 22 successful launches, the root-only marker, autoroot exit code `0`.
 
-I never sent my patch anywhere. Maybe it was on my todo list. Maybe I forgot the moment the TV was rooted and playing Plex again. Either way, the pull request that fixes this properly is not mine. [Vnldwth](https://github.com/Vnldwth) opened it on 25 November, four days before my Sunday, and I found out the way you find most things in your own repositories: I opened the page, saw a pull request waiting, read the description, recognised my bug staring back at me, and merged it on 6 December.
+I never sent my patch anywhere. Maybe it was on my todo list. Maybe I forgot the moment the TV was rooted and playing Plex again. Either way, the pull request that fixes this properly is not mine.
+
+[Vnldwth](https://github.com/Vnldwth) opened it on 25 November, four days before my Sunday. I found out the way you find most things in your own repositories: I opened the page, saw a pull request waiting, read the description, and recognised my own bug staring back at me. I merged it on 6 December.
+
+So yes — I patched the patch too. Then someone beat me to the fix that counts, and I found out by merging it. About the right ending for a bug I'd rediscovered by accident in my own repository.
 
 It fixes both problems properly: `[ -L ]` instead of `[ -e ]`, one SSH command per 1.5-second poll instead of three every 0.35 seconds, a 120-second timeout, and it accepts `/media/cryptofs/apps/usr/palm/services/` as a trusted prefix too, where Dev Mode services live on some sets. Its author tested on a 55UQ7570PUJ running webOS 7.6.0-1902 (firmware 04.60.92, platform k8ap) and got root around attempt 19 of 1000. Mine is a 55NANO756QC on the same webOS and firmware, platform K8LP.
 
@@ -132,7 +141,7 @@ Its Privacy tab is the reply to the article that started all this:
   <figcaption>Glasshouse on the TV at :8080, in light mode. The Privacy tab, everything switched off. The Metrics tab, where the SoC sits at 79 °C and memory at 85%.</figcaption>
 </figure>
 
-Screen recognition off. Ad tracking off. Usage reports off. LG ads on screen off. The Metrics tab also tells me a rooted 1.5 GB TV spends most of its day around 80 °C, which is a different kind of surveillance.
+Screen recognition off. Ad tracking off. Usage reports off. LG ads on screen off. The Metrics tab also tells me a rooted 1.5 GB TV spends most of its day around 80 °C. After years of the TV watching the room, I can finally watch it back.
 
 The rest of it makes the TV pleasant to use again. The Control tab is the remote: panel, inputs, playback, volume, power. The Home tab puts a launcher of your own in LG Home's place.
 
