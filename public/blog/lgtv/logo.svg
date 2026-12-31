@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="512" height="512" role="img" aria-label="SlopBro">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a4778"/><stop offset="1" stop-color="#0a1430"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".45" r=".5"><stop offset="0" stop-color="#ffb454" stop-opacity=".32"/><stop offset="1" stop-color="#ffb454" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect x="4" y="4" width="72" height="72" rx="17" fill="url(#bg)"/>
+  <circle cx="40" cy="38" r="26" fill="url(#glow)"/>
+  <rect x="16" y="21" width="48" height="32" rx="6" fill="none" stroke="#f2f5fa" stroke-width="3.4"/>
+  <path d="M40,53 v9 M30,62 h20" fill="none" stroke="#f2f5fa" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M35.8,37 v-3.4 a4.2,4.2 0 0 1 8.4,0 v1.6" fill="none" stroke="#ffb454" stroke-width="2.8" stroke-linecap="round"/>
+  <rect x="33.5" y="37" width="13" height="10.5" rx="2.6" fill="#ffb454"/>
+  <circle cx="40" cy="41.3" r="1.5" fill="#13213f"/>
+  <path d="M40,42.4 v2.4" stroke="#13213f" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

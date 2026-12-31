@@ -1,7 +1,7 @@
 ---
 title: Hello, world
 description: A new site, and a place to write things down.
-date: 2026-12-29
+date: 2026-11-28
 tags: [hello, world]
 ---
 
