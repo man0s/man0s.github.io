@@ -109,7 +109,7 @@ I never sent my patch anywhere. Maybe it was on my todo list. Maybe I forgot the
 
 [Vnldwth](https://github.com/Vnldwth) opened it on 25 November, four days before my Sunday. I found out the way you find most things in your own repositories: I opened the page, saw a pull request waiting, read the description, and recognised my own bug staring back at me. I merged it on 6 December.
 
-So yes — I patched the patch too. Then someone beat me to the fix that counts, and I found out by merging it. About the right ending for a bug I'd rediscovered by accident in my own repository.
+So yes, I patched the patch too. Then someone beat me to the fix that counts, and I found out by merging it. About the right ending for a bug I'd rediscovered by accident in my own repository.
 
 It fixes both problems properly: `[ -L ]` instead of `[ -e ]`, one SSH command per 1.5-second poll instead of three every 0.35 seconds, a 120-second timeout, and it accepts `/media/cryptofs/apps/usr/palm/services/` as a trusted prefix too, where Dev Mode services live on some sets. Its author tested on a 55UQ7570PUJ running webOS 7.6.0-1902 (firmware 04.60.92, platform k8ap) and got root around attempt 19 of 1000. Mine is a 55NANO756QC on the same webOS and firmware, platform K8LP.
 

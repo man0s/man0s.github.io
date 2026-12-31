@@ -50,13 +50,13 @@ And it isn't only espresso.
 <figure>
   <ul class="trio">
     <li><img src="/blog/kaimaki/freddo.webp" width="750" height="1667" loading="lazy" alt="A freddo espresso over ice in a tall double-walled glass, with its recipe below."><b>Freddo</b> Espresso, cappuccino and frappé, with timers for the frother and a dose you set in grams</li>
-    <li><img src="/blog/kaimaki/greek.webp" width="750" height="1667" loading="lazy" alt="Greek coffee rising in a copper briki over a blue flame."><b>Greek</b> On the stove or in hot sand, one to four cups, from sketos to glykos, with a warning before the foam rises</li>
+    <li><img src="/blog/kaimaki/greek.webp" width="750" height="1667" loading="lazy" alt="Greek coffee rising in a copper briki over a blue flame."><b>Greek</b> On the stove or in hot sand, one to four cups, from sketos (no sugar) to glykos (sweet), with a warning before the foam rises</li>
     <li><img src="/blog/kaimaki/progress.webp" width="750" height="1667" loading="lazy" alt="A chart of recent shots settling between sour and bitter, with the beans and shots left."><b>Progress</b> Your shots settling between sour and bitter, bag by bag, and how many are left in it</li>
   </ul>
   <figcaption>The same idea, warmed up or iced. Every drink remembers what you settled on, so you can go back to it with one tap.</figcaption>
 </figure>
 
-Two more things stop the guessing. When a shot comes out **sour and bitter at the same time** — the case that makes people change five things at once — Kaimaki reads it as uneven flow, leaves the recipe alone and walks you through the puck instead. And if a change makes the next shot worse, it remembers, and won't send you down that road again.
+Two more things stop the guessing. When a shot comes out **sour and bitter at the same time** - the case that makes people change five things at once - Kaimaki reads it as uneven flow, leaves the recipe alone and walks you through the puck instead. And if a change makes the next shot worse, it remembers, and won't send you down that road again.
 
 It's free and open source, there's no account, and your shots stay on your device.
 
