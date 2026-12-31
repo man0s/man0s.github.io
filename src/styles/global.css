@@ -58,12 +58,13 @@ body:has(.flight) { display: flex; flex-direction: column; min-height: 100svh; }
 
 /* The aeroplane window: moulded wall, frame, then glass with the sky and the shade. */
 .window {
+  --ratio: 0.72; /* width to height */
   --wall: color-mix(in oklab, var(--bg) 88%, #fff);
   --dim: color-mix(in oklab, var(--bg) 82%, #000);
   --lit: color-mix(in oklab, var(--bg) 55%, #fff);
   grid-area: 1 / 2;
   height: min(83svh - 8.75rem, 50vw); /* what the header and intro leave over */
-  aspect-ratio: 0.72;
+  aspect-ratio: var(--ratio);
   padding: min(3.6svh, 2.5vw);
   border-radius: 44% / 33%;
   background: linear-gradient(165deg, var(--dim), var(--wall) 45%, var(--lit));
@@ -298,7 +299,8 @@ body:has(.flight) { display: flex; flex-direction: column; min-height: 100svh; }
   .bar { padding-block: 1.25rem 0.75rem; row-gap: 0.25rem; }
   .flight { display: flex; flex-direction: column; align-items: stretch; gap: 1.75rem; padding-bottom: 1.5rem; }
   .flight h1 { font-size: 23.5vw; }
-  .window { width: min(68vw, 30rem); height: auto; padding: min(4.8vw, 2.1rem); margin-inline: auto; }
+  /* The height is spelled out because Safari adds the padding on top when it comes from the aspect ratio. */
+  .window { --width: min(60vw, 30rem); width: var(--width); height: calc(var(--width) / var(--ratio)); padding: min(4.8vw, 2.1rem); margin-inline: auto; }
   .hello { order: 1; gap: 1.25rem; }
   .hello p { font-size: 1.125rem; }
   .photo { width: 7rem; }
