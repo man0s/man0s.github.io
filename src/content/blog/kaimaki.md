@@ -100,7 +100,7 @@ Which is the point of the app, really. Numbers get you close. Then somebody has 
 
 ## It started with a cup in Patras
 
-My favourite coffee shop is Origami, in Patras, Greece. I live in Germany. That's about 1,500 km for a coffee, one way, and the ice doesn't survive the trip.
+My favourite coffee shop is [Origami](https://www.instagram.com/origami.coffeeshop/), in Patras, Greece. I live in Germany. That's about 1,500 km for a coffee, one way, and the ice doesn't survive the trip.
 
 So I started experimenting at home, trying to get close to that cup. This is what I use:
 
