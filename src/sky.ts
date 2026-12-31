@@ -7,7 +7,8 @@ void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4.0 -
 const COLORS = ["top", "bottom", "light", "shade"] as const;
 const AMOUNTS = ["cover", "soft", "rain", "fog", "snow", "stars"] as const;
 const BREEZE = 0.022; // the wind that always blows, in screen heights per second
-const MAX_PIXELS = 1_400_000;
+const MAX_PIXELS = 2_400_000;
+const SLOW = 1 / 40; // seconds per frame; anything slower and the sky gives up some sharpness
 
 const toRGB = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 const toValues = (w: Weather) => [...COLORS.flatMap((key) => toRGB(w[key])), ...AMOUNTS.map((key) => w[key])];
@@ -45,10 +46,13 @@ export function createSky(canvas: HTMLCanvasElement, first: WeatherName) {
   let lean = 0;
   let last = 0;
   let frame = 0;
+  let quality = 1;
+  let pace = 0; // average seconds per frame
+  let counted = 0;
 
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = canvas;
-    const scale = Math.min(devicePixelRatio, 1.5, Math.sqrt(MAX_PIXELS / (w * h)));
+    const scale = Math.min(devicePixelRatio, 2, Math.sqrt(MAX_PIXELS / (w * h))) * quality;
     canvas.width = Math.max(1, Math.round(w * scale));
     canvas.height = Math.max(1, Math.round(h * scale));
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -79,7 +83,18 @@ export function createSky(canvas: HTMLCanvasElement, first: WeatherName) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
+  // Phones and old laptops: when frames keep coming late, draw fewer pixels.
+  const keepUp = (dt: number) => {
+    if (dt > 0.25) return; // the tab was away
+    pace += (dt - pace) / Math.min(++counted, 30);
+    if (counted < 45 || pace < SLOW || quality < 0.5) return;
+    quality *= 0.8;
+    counted = 0;
+    resize();
+  };
+
   const loop = (t: number) => {
+    keepUp((t - last) / 1000);
     step(Math.min((t - last) / 1000, 0.05));
     last = t;
     draw();

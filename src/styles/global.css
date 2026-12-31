@@ -76,7 +76,7 @@ body:has(.flight) { display: flex; flex-direction: column; min-height: 100svh; }
   background: linear-gradient(165deg, var(--lit), var(--wall) 60%, var(--dim));
   box-shadow: 0 0.4rem 1rem rgb(0 0 0 / 0.2);
 }
-.glass { position: relative; isolation: isolate; height: 100%; overflow: hidden; border-radius: 41% / 30%; background: var(--bg); }
+.glass { container-type: inline-size; position: relative; isolation: isolate; height: 100%; overflow: hidden; border-radius: 41% / 30%; background: var(--bg); }
 .glass::after {
   content: "";
   position: absolute;
@@ -86,32 +86,54 @@ body:has(.flight) { display: flex; flex-direction: column; min-height: 100svh; }
   pointer-events: none;
 }
 .sky { display: block; width: 100%; height: 100%; }
+/* A moulded plastic panel: bowed from side to side, finely ribbed, with a thick lip along the bottom. */
 .shade {
   --pull: 0;
+  --lip: 5.2cqw; /* sized with the window */
   position: absolute;
   inset: 0;
   width: 100%;
   padding: 0;
   border: 0;
-  background: linear-gradient(var(--dim), var(--lit) 30%, var(--wall));
-  box-shadow: 0 0.3rem 0.8rem rgb(0 0 0 / 0.3);
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.2), rgb(0 0 0 / 0.05) 9%, rgb(255 255 255 / 0.16) 34%, rgb(255 255 255 / 0.05) 58%, rgb(0 0 0 / 0.04) 84%, rgb(0 0 0 / 0.18)),
+    repeating-linear-gradient(rgb(255 255 255 / 0.13) 0 1px, transparent 2px 5px, rgb(0 0 0 / 0.045) 7px 8px),
+    linear-gradient(var(--dim), color-mix(in oklab, var(--lit), var(--wall)) 35%, var(--wall));
+  /* The shadow it throws on the view: tight at the edge, then wide and soft. */
+  box-shadow: 0 1px 1px rgb(0 0 0 / 0.45), 0 0.25rem 0.4rem rgb(0 0 0 / 0.28), 0 0.9rem 1.8rem rgb(0 0 0 / 0.26);
   translate: 0 calc((var(--pull) - 1) * 86%);
   transition: translate 0.45s cubic-bezier(0.3, 0.8, 0.3, 1);
   cursor: grab;
   touch-action: none;
 }
+.shade::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--lip);
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.2), transparent 14%, rgb(255 255 255 / 0.25) 36%, transparent 62%, rgb(0 0 0 / 0.18)),
+    linear-gradient(var(--lit), var(--wall) 45%, var(--dim) 88%, color-mix(in oklab, var(--dim) 75%, #000));
+  box-shadow: 0 -1px 0 rgb(255 255 255 / 0.35), 0 -2px 4px rgb(0 0 0 / 0.2);
+}
 .shade[hidden] { display: none; }
 .shade.held { transition: none; cursor: grabbing; }
 .shade:focus-visible { outline-offset: -8px; }
+/* The finger grip: a scooped pocket, deepest at the top. */
 .shade span {
   position: absolute;
-  bottom: 4%;
-  left: 35%;
-  width: 30%;
-  height: 0.5rem;
+  bottom: calc(var(--lip) + 2.6cqw);
+  left: 34%;
+  width: 32%;
+  height: 3.8cqw;
   border-radius: 1rem;
-  background: var(--dim);
-  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.35), 0 1px 0 var(--lit);
+  background: linear-gradient(color-mix(in oklab, var(--dim) 62%, #000), var(--dim) 60%, var(--wall));
+  box-shadow:
+    inset 0 2px 4px rgb(0 0 0 / 0.4),
+    inset 0 -1px 1px rgb(255 255 255 / 0.25),
+    0 0 0 2px color-mix(in oklab, var(--wall), var(--lit)),
+    0 2px 1px 2px rgb(255 255 255 / 0.3),
+    0 -1px 2px 2px rgb(0 0 0 / 0.14);
 }
 
 .cabin { grid-area: 2 / 2; display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; font-size: 1.0625rem; }

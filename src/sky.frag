@@ -34,10 +34,9 @@ float fbm(vec2 p, int octaves) {
   return sum;
 }
 
-// How thick the cloud is at p. Warping the noise with itself gives the curled, billowing edges.
-float thickness(vec2 p) {
-  vec2 warp = vec2(fbm(p * 1.7 + uTime * 0.012, 3), fbm(p * 1.7 + 9.2, 3)) - 0.45;
-  return fbm(p + warp * 0.55, 6);
+// Bends the noise with itself, which gives the clouds their curled, billowing edges.
+vec2 curl(vec2 p) {
+  return (vec2(fbm(p * 1.7 + uTime * 0.012, 3), fbm(p * 1.7 + 9.2, 3)) - 0.45) * 0.55;
 }
 
 float streaks(vec2 p, float scale, float speed) {
@@ -72,15 +71,14 @@ const float BEND = 14.2;  // where the wing starts curving up into the winglet
 const float RADIUS = 0.9;
 const float ANGLE = 1.25;
 const float TIP = 17.0;
+const float ZOOM = 1.12;  // focal length, in screen heights
+const vec3 SUN = vec3(0.624, 0.703, 0.340);
+
+float flex; // how far the wing bends right now; set once per pixel
 
 float trailing(float s) { return 0.9 - 0.21 * s - 0.55 * max(0.0, s - BEND); }
 float leading(float s) { return 7.4 - 0.565 * s - 0.42 * max(0.0, s - BEND); }
-
-float lift(float z) {
-  float rough = uRain + uSnow;
-  float flex = sin(uTime * 0.9) * 0.05 + rough * (sin(uTime * 5.3) * 0.03 + sin(uTime * 8.9) * 0.015);
-  return -1.85 + 0.062 * z + flex * z * z / 200.0;
-}
+float lift(float z) { return -1.85 + 0.062 * z + flex * z * z / 200.0; }
 
 // Unrolls the curved winglet, so the whole wing can be described as one flat strip.
 vec3 unroll(vec3 p) {
@@ -94,94 +92,147 @@ vec3 unroll(vec3 p) {
   return vec3(p.x, dot(from, vec2(-along.y, along.x)), BEND + RADIUS * ANGLE + dot(from, along));
 }
 
-float wing(vec3 p) {
+float foil(vec3 p) {
   vec3 w = unroll(p);
   float back = trailing(w.z), chord = max(0.25, leading(w.z) - back);
   float v = clamp(1.0 - (w.x - back) / chord, 0.0, 1.0); // 0 at the front edge, 1 at the back
-  float thick = chord * 0.155 * sqrt(v + 0.0004) * (1.0 - v) + 0.008;
+  float end = 1.0 - clamp((TIP - w.z) * 2.5, 0.0, 1.0);
+  float taper = sqrt(1.0 - end * end); // the tip tapers off instead of ending in a cut
+  float thick = chord * 0.155 * sqrt(v + 0.0004) * (1.0 - v) * taper + 0.008;
+  float camber = chord * 0.05 * v * (1.0 - v);
   float outside = max(back - w.x, w.x - back - chord);
-  float d = max(abs(w.y) - thick, max(outside, w.z - TIP)) * 0.75;
-  // Fairings that hide the flap tracks, poking out behind the wing.
+  return max(abs(w.y - camber) - thick, max(outside, w.z - TIP)) * 0.75;
+}
+
+// Fairings that hide the flap tracks: slim canoes under the wing, pointed at the back.
+float fairings(vec3 p) {
+  float d = 1e3;
   for (int i = 0; i < 3; i++) {
     float at = 5.2 + float(i) * 3.1;
-    vec3 q = p - vec3(trailing(at) + 0.25, lift(at) - 0.13, at);
-    vec3 r = vec3(0.95, 0.13, 0.11);
-    float k = length(q / r);
-    d = min(d, (k - 1.0) * 0.11);
+    vec3 q = p - vec3(trailing(at) - 0.85, lift(at) - 0.29, at);
+    float along = clamp(q.x / 3.0, 0.0, 1.0);
+    float r = 0.37 * pow(along, 0.65) * sqrt(1.0 - along) + 0.004;
+    q.y -= 0.18 * (1.0 - along) * (1.0 - along); // the tail sweeps up
+    d = min(d, (length(vec3(q.x - along * 3.0, q.y * 0.85, q.z * 1.2)) - r) * 0.7);
   }
   return d;
 }
 
-float seam(float v, float at, float width) { return 1.0 - smoothstep(0.0, width, abs(v - at)); }
+float wing(vec3 p) { return min(foil(p), fairings(p)); }
 
-// Returns colour and coverage.
-vec4 drawWing(vec2 uv, float aspect) {
-  vec3 ray = normalize(vec3((uv.x - 0.5) * aspect, uv.y - 0.6, 1.12));
-  if (ray.y > 0.16) return vec4(0);
-  float t = 1.5, nearest = 1.0, pixel = 1.3 / uRes.y;
-  bool hit = false;
-  for (int i = 0; i < 90; i++) {
-    float d = wing(ray * t);
-    nearest = min(nearest, d / (t * pixel));
-    if (d < 0.0006 * t) { hit = true; break; }
-    t += d;
-    if (t > 26.0) break;
+// A gap of real width w at distance d, seen by a pixel that covers f metres. Thin gaps fade instead of breaking up.
+float seam(float d, float w, float f) {
+  float k = max(w, f);
+  return min(1.0, w / f) * (1.0 - smoothstep(k * 0.35, k, abs(d)));
+}
+
+float sunlight(vec3 p) {
+  float lit = 1.0, t = 0.06;
+  for (int i = 0; i < 14; i++) {
+    float d = foil(p + SUN * t);
+    lit = min(lit, 14.0 * d / t);
+    t += clamp(d, 0.05, 0.4);
+    if (lit < 0.01 || t > 3.5) break;
   }
-  if (!hit && nearest >= 1.0) return vec4(0);
+  return smoothstep(0.0, 1.0, lit);
+}
 
-  vec3 p = ray * min(t, 19.0);
-  vec2 e = vec2(0.004, 0);
+// What a glossy surface mirrors: the sky gradient with some passing cloud.
+vec3 surroundings(vec3 dir) {
+  vec3 sky = mix(uBottom, uTop, smoothstep(-0.1, 0.7, dir.y));
+  float cloud = fbm(dir.xz / (abs(dir.y) + 0.35) * 1.3 - vec2(uWind.x, 0.0), 3);
+  return mix(sky, uLight, smoothstep(0.35, 0.65, cloud) * 0.6);
+}
+
+vec3 shadeWing(vec3 p, vec3 ray, float t) {
+  vec2 e = vec2(0.003, 0);
   vec3 n = normalize(vec3(wing(p + e.xyy) - wing(p - e.xyy), wing(p + e.yxy) - wing(p - e.yxy), wing(p + e.yyx) - wing(p - e.yyx)));
   vec3 w = unroll(p);
   float back = trailing(w.z), chord = max(0.25, leading(w.z) - back);
   float u = (w.x - back) / chord;
-  float top = step(0.0, w.y);
+  bool canoe = fairings(p) < foil(p);
+  float top = canoe ? 0.0 : step(0.0, w.y);
+  float tail = smoothstep(BEND + 0.76, BEND + 0.78, w.z);
+  float day = dot(uLight, vec3(0.333));
 
-  // Paint, bare metal front edge, and a blue winglet.
-  float grime = fbm(vec2(w.x * 0.8, w.z * 5.0), 3);
-  vec3 paint = vec3(0.70, 0.72, 0.74) * (0.9 + 0.2 * grime);
-  float metal = smoothstep(0.86, 0.875, u);
-  paint = mix(paint, vec3(0.86, 0.88, 0.9), metal);
-  float tail = smoothstep(BEND + 0.75, BEND + 0.8, w.z);
+  // How many metres of wing this pixel covers, along the chord and along the span.
+  float size = t * 0.7 / (uRes.y * ZOOM), facing = min(dot(ray, n), -0.03);
+  vec3 dx = size * (vec3(1, 0, 0) - ray * n.x / facing), dy = size * (vec3(0, 1, 0) - ray * n.y / facing);
+  float slope = mix(0.21, 0.565, u);
+  float fx = abs(dx.x + slope * dx.z) + abs(dy.x + slope * dy.z) + 1e-4;
+  float fz = abs(dx.z) + abs(dy.z) + 1e-4;
+
+  // Paint with faint streaks along the airflow, bare metal front edge, and a blue winglet.
+  vec3 paint = vec3(0.80, 0.815, 0.83);
+  paint *= 0.97 + 0.06 * fbm(vec2(w.x * 0.45, w.z * 6.0), 4);
+  float zone = step(0.27, u) + step(0.43, u);
+  paint *= 0.975 + 0.05 * hash(vec2(floor(w.z / 1.44 + 0.5), zone + 2.0));
+  float metal = canoe ? 0.0 : smoothstep(-fx, fx, (u - 0.87) * chord) * (1.0 - tail);
+  paint = mix(paint, vec3(0.9, 0.91, 0.93), metal);
   paint = mix(paint, TAIL, tail);
 
-  // Gaps between the moving parts, drawn in metres so they keep their size.
-  float px = max(0.012, t * pixel * 1.1);
-  float x = u * chord;
-  float gaps = 0.0;
-  float inner = step(w.z, 13.6);
-  gaps = max(gaps, seam(u, 0.27, px / chord) * inner);
-  gaps = max(gaps, seam(u, 0.865, px / chord) * 0.6 * (1.0 - tail));
-  float spoilers = step(3.4, w.z) * step(w.z, 10.6);
-  gaps = max(gaps, seam(u, 0.43, px / chord) * spoilers * 0.8);
-  float rib = abs(fract(w.z / 1.44) - 0.5) * 1.44;
-  gaps = max(gaps, (1.0 - smoothstep(0.0, px, abs(rib - 0.72 + 0.72 * step(rib, 0.36)))) * step(0.27, u) * step(u, 0.43) * spoilers * 0.8);
-  gaps = max(gaps, (seam(w.z, 10.9, px) + seam(w.z, 7.4, px)) * step(u, 0.27));
-  gaps = max(gaps, (seam(w.z, 6.1, px) + seam(w.z, 9.3, px) + seam(w.z, 12.4, px)) * 0.35 * step(0.43, u));
-  gaps *= top;
-  paint *= 1.0 - 0.6 * gaps;
+  // Gaps between the moving parts, in metres.
+  float inner = step(w.z, 13.6), spoilers = step(3.6, w.z) * step(w.z, 10.8);
+  float flaps = step(u, 0.27), panels = step(0.27, u) * step(u, 0.43) * spoilers, box = step(0.43, u);
+  float rib = (fract(w.z / 1.44) - 0.5) * 1.44;
+  float gaps = seam((u - 0.27) * chord, 0.022, fx) * inner;
+  gaps = max(gaps, seam((u - 0.87) * chord, 0.012, fx) * 0.7 * (1.0 - tail));
+  gaps = max(gaps, seam((u - 0.43) * chord, 0.016, fx) * spoilers * 0.9);
+  gaps = max(gaps, seam(rib, 0.016, fz) * panels * 0.9);
+  gaps = max(gaps, max(seam(w.z - 10.9, 0.02, fz), seam(w.z - 7.4, 0.02, fz)) * flaps);
+  gaps = max(gaps, max(seam(w.z - 6.1, 0.01, fz), max(seam(w.z - 9.3, 0.01, fz), seam(w.z - 12.4, 0.01, fz))) * 0.5 * box);
+  gaps = max(gaps, seam((u - 0.65) * chord, 0.01, fx) * 0.4 * inner);
+  // Rivets, in rows beside the main joints.
+  vec2 stud = vec2(min(abs((u - 0.455) * chord), abs((u - 0.845) * chord)), (fract(w.z / 0.09) - 0.5) * 0.09);
+  gaps = max(gaps, (1.0 - smoothstep(0.006, 0.013, length(stud))) * 0.35 * (1.0 - smoothstep(0.012, 0.035, fz)) * (1.0 - tail));
+  // The edge of a gap that faces the sun catches some light.
+  float edge = seam((u - 0.27) * chord + 0.03, 0.014, fx) * inner + seam((u - 0.43) * chord + 0.024, 0.012, fx) * spoilers;
+  paint *= (1.0 - 0.62 * gaps * top) * (1.0 + 0.12 * edge * top);
 
-  // Light: the sky from above, bounce from the clouds below, one soft sun.
-  vec3 sun = normalize(vec3(0.55, 0.62, 0.3));
-  float day = dot(uLight, vec3(0.333));
-  vec3 sky = mix(uBottom, uTop, 0.4 + 0.6 * max(0.0, n.y));
-  vec3 fill = mix(uShade * 0.55, mix(sky, uLight, 0.45), 0.5 + 0.5 * n.y);
-  float clear = 1.0 - 0.6 * max(max(uRain, uFog), uSnow);
-  vec3 lit = paint * (fill * 0.72 + uLight * max(0.0, dot(n, sun)) * 0.5 * clear);
+  // Light: the sky from above, bounce from the clouds below, one sun with soft shadows.
+  float clear = 1.0 - 0.75 * max(max(uRain, uFog), uSnow);
+  float sun = max(0.0, dot(n, SUN));
+  if (canoe) sun *= smoothstep(0.0, -0.5, w.x - back); // the wing above keeps the sun off
+  else if (sun > 0.0 && w.z > 11.0) sun *= sunlight(p + n * 0.02); // the winglet's shadow
+  float under = canoe ? mix(0.62, 1.0, smoothstep(0.1, -0.7, w.x - back)) : 1.0; // tucked in below the wing
+  vec3 above = mix(mix(uBottom, uTop, 0.4 + 0.6 * max(0.0, n.y)), uLight, 0.5);
+  vec3 fill = mix(mix(uShade, uBottom, 0.5) * 0.72, above, 0.5 + 0.5 * n.y);
+  vec3 lit = paint * (fill * 0.74 * under + uLight * sun * 0.52 * clear);
+
   vec3 bounce = reflect(ray, n);
-  float gloss = pow(1.0 - max(0.0, -dot(n, ray)), 4.0);
-  vec3 mirrored = mix(uBottom, uTop, smoothstep(-0.1, 0.7, bounce.y));
-  lit = mix(lit, mirrored * mix(0.9, 1.1, day), (0.1 + 0.55 * gloss) * mix(0.8, 1.2, metal) * (1.0 + 0.6 * uRain));
-  lit += uLight * pow(max(0.0, dot(bounce, sun)), 40.0) * 0.5 * clear;
+  float fresnel = pow(1.0 - max(0.0, -dot(n, ray)), 5.0);
+  float gloss = clamp(0.05 + 0.5 * fresnel + 0.4 * metal + 0.12 * uRain, 0.0, 0.8) * under * (1.0 - 0.6 * gaps * top);
+  lit = mix(lit, surroundings(bounce), gloss);
+  float glint = max(0.0, dot(bounce, SUN));
+  lit += uLight * (pow(glint, 180.0) * 0.7 + pow(glint, 18.0) * 0.12) * clear * step(0.001, sun);
 
   lit += TAIL * tail * 0.6 * (1.0 - day); // lamps on the wing light up the tail colour at night
+  return mix(lit, uBottom, 1.0 - exp(-t * mix(0.006, 0.075, uFog))); // the air between us and the tip
+}
 
-  // Air between us and the tip, and the red light every left wing carries.
-  lit = mix(lit, uBottom, (1.0 - exp(-t * mix(0.006, 0.075, uFog))) );
-  vec3 lamp = vec3(trailing(BEND + 0.2) + 0.9, lift(BEND) + 0.07, BEND + 0.2);
-  float glow = exp(-dot(p - lamp, p - lamp) * 60.0);
-  lit += vec3(1.0, 0.12, 0.08) * glow * (1.3 - day);
-  return vec4(lit, hit ? 1.0 : 1.0 - nearest);
+// Returns colour, already multiplied by its coverage, and coverage.
+vec4 drawWing(vec2 at) {
+  vec3 ray = normalize(vec3((at.x - 0.5 * uRes.x) / uRes.y, at.y / uRes.y - 0.6, ZOOM));
+  if (ray.y > 0.16) return vec4(0);
+  float t = 1.5;
+  for (int i = 0; i < 110; i++) {
+    float d = wing(ray * t);
+    if (d < 0.0003 * t) return vec4(shadeWing(ray * t, ray, t), 1.0);
+    // The winglet rises where the flat wing ends: don't leap over it from this side.
+    float ahead = BEND - ray.z * t;
+    t += ahead > 0.0 ? min(d, ahead + 0.05) : d;
+    if (t > 22.0) break;
+  }
+  return vec4(0);
+}
+
+// The red light every left wing carries, with the halo it gets from the air and the pane.
+vec3 lamp(vec2 uv, float aspect) {
+  vec3 at = vec3(trailing(BEND + 0.2) + 0.9, lift(BEND) + 0.09, BEND + 0.2);
+  float d = length(vec2((uv.x - 0.5) * aspect, uv.y - 0.6) - at.xy / at.z * ZOOM);
+  float dark = 1.25 - dot(uLight, vec3(0.333));
+  float murk = 1.0 + uFog + uRain;
+  return vec3(1.0, 0.12, 0.08) * dark * (exp(-d * d * 60000.0) * 1.3 + exp(-d * 75.0 / murk) * 0.45);
 }
 
 void main() {
@@ -205,13 +256,15 @@ void main() {
     vec2 c = p * mix(vec2(2.9, 4.6), vec2(1.7, 2.7), near);
     c -= uWind * mix(0.6, 1.5, near);
     c += 3.0 + near * 17.0;
-    float t = thickness(c);
+    c += curl(c);
+    float t = fbm(c, 7);
     float edge = mix(0.56, 0.3, uCover) + (1.0 - near) * 0.03;
     float d = smoothstep(edge, edge + uSoft, t);
     if (d > 0.001) {
-      // Brighter where the cloud thins out towards the sun, darker underneath.
-      float relief = t - thickness(c + vec2(0.09, 0.2));
-      float lit = clamp(0.62 + relief * 3.2 - (t - edge) * 0.7, 0.0, 1.0);
+      // Look towards the sun twice: close by for the crisp billows, further off for the big shaded masses.
+      float relief = (t - fbm(c + vec2(0.05, 0.11), 6)) * 2.4 + (t - fbm(c + vec2(0.17, 0.36), 4)) * 1.7;
+      float lit = clamp(0.64 + relief - (t - edge) * 0.75, 0.0, 1.0);
+      lit = min(1.0, lit + (1.0 - d) * d * 0.7); // thin edges glow
       col = mix(col, mix(uShade, uLight, lit), d * mix(0.6, 1.0, near));
     }
   }
@@ -224,8 +277,16 @@ void main() {
     col = mix(col, uLight, f * uFog * 0.96);
   }
 
-  vec4 plane = drawWing(uv, aspect);
-  col = mix(col, plane.rgb, plane.a);
+  float rough = uRain + uSnow;
+  flex = sin(uTime * 0.9) * 0.05 + rough * (sin(uTime * 5.3) * 0.03 + sin(uTime * 8.9) * 0.015);
+  // Four rays per pixel, on a rotated grid, keep the edges of the wing smooth.
+  vec4 plane = vec4(0);
+  for (int i = 0; i < 4; i++) {
+    vec2 o = i == 0 ? vec2(-0.125, -0.375) : i == 1 ? vec2(0.375, -0.125) : i == 2 ? vec2(0.125, 0.375) : vec2(-0.375, 0.125);
+    plane += drawWing(gl_FragCoord.xy + o) * 0.25;
+  }
+  col = col * (1.0 - plane.a) + plane.rgb;
+  col += lamp(uv, aspect);
 
   if (uRain > 0.01) {
     float rain = streaks(p, 34.0, 4.6) * 0.30 + streaks(p + 5.0, 62.0, 3.6) * 0.18 + streaks(p + 9.0, 105.0, 2.9) * 0.10;
