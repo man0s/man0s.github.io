@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.man0s.kaimaki",
+      "sha256_cert_fingerprints": [
+        "71:25:9B:7D:98:13:59:33:5C:CA:04:28:E6:D7:61:D1:50:A2:EB:89:85:55:69:B0:5F:77:66:29:3A:41:94:FE"
+      ]
+    }
+  }
+]
