@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://man0s.github.io/sitemap-index.xml
