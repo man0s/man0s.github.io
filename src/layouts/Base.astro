@@ -43,6 +43,7 @@ const image = new URL(imagePath, Astro.site);
     <title>{searchTitle ? `${searchTitle} | Manos Katefidis` : fullTitle}</title>
     {noindex && <meta name="robots" content="noindex, follow" />}
     <meta name="description" content={description} />
+    <meta name="google-site-verification" content="PWJGf-fl0urrFFXjNouyolkXZZQtqlwNyYQKGATZ6wQ" />
     <link rel="canonical" href={canonical} />
     <meta name="theme-color" content={weathers.daylight.bg} />
     <style is:inline set:html={palettes}></style>
