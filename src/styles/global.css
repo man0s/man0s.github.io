@@ -283,6 +283,36 @@ body:has(.flight) { display: flex; flex-direction: column; min-height: 100svh; }
 @media (max-width: 40rem) {
   .race .step { grid-template-areas: "label verdict" "op op" "where where"; grid-template-columns: minmax(0, 1fr) auto; }
 }
+/* The BSOD figures: shut down against restart, the time from power button to crash, and a dot for every start.
+   They sit on a light sheet in any weather, to match the screenshots. */
+.lit { --bg: #fff; --ink: #14181d; --punch: #1d4ed8; padding: clamp(1rem, 3vw, 1.75rem); border-radius: clamp(0.5rem, 1.5vw, 1.25rem); background: var(--bg); color: var(--ink); box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.25); }
+.article .starts p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; margin: 0; font-size: 0.85em; font-weight: 800; }
+.starts p span { font-weight: 500; }
+.starts .row { display: grid; grid-template-columns: repeat(17, minmax(0, 1.75rem)); gap: clamp(0.2rem, 0.8vw, 0.6rem); margin-top: 0.75rem; }
+.article .starts .row + p { margin-top: 1.5rem; }
+.starts i { aspect-ratio: 1; border: 2px solid; border-radius: 50%; }
+.starts .hit { border-color: var(--punch); background: var(--punch); }
+.versus { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: 0.75rem; }
+.versus > div { padding: 1rem 1.25rem 1.25rem; border: 2px solid; border-radius: 0.75rem; font-size: 0.85em; line-height: 1.35; }
+.article .versus p { margin: 0 0 0.5rem; font-size: 1.05em; font-weight: 800; }
+.versus .claim { border-style: dashed; }
+.versus .proof { border-color: var(--punch); }
+.versus .proof b { color: var(--punch); }
+.versus .arrow { align-self: center; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border-radius: 50%; font-size: 1.4rem; font-weight: 800; color: var(--punch); }
+.nights { display: grid; gap: 0.625rem; }
+.night { display: grid; grid-template-columns: 4.5rem 3.25rem minmax(2rem, 1fr) 4.5rem auto; align-items: center; gap: 0.75rem; font-size: 0.82em; line-height: 1.2; }
+.night b { font-size: 1.05em; }
+.night .at { font-variant-numeric: tabular-nums; }
+.night .bar { position: relative; height: 1.4rem; border-radius: 999px; background: color-mix(in oklab, var(--ink) 12%, transparent); }
+.night .bar i { position: absolute; inset: 0 auto 0 0; width: max(var(--d), 0.5rem); border-radius: inherit; background: var(--punch); }
+.night .gap { font-weight: 700; white-space: nowrap; }
+.night .crash em { display: inline-block; margin-left: 0.375rem; padding: 0.2rem 0.5rem; border: 2px solid var(--punch); border-radius: 999px; font-size: 0.85em; font-style: normal; font-weight: 800; white-space: nowrap; }
+@media (max-width: 40rem) {
+  .versus { grid-template-columns: minmax(0, 1fr); }
+  .versus .arrow { justify-self: center; }
+  .night { grid-template-columns: 4rem minmax(0, 1fr) auto auto; gap: 0.5rem; }
+  .night .bar { display: none; }
+}
 /* The Kaimaki figures: what two apps share, and two photos side by side. */
 .twins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .twins > div { padding: 1rem 1.25rem 1.25rem; border: 2px solid; border-radius: 0.75rem; }

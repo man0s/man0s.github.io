@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="512" height="512" role="img" aria-label="amdppm">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a4778"/><stop offset="1" stop-color="#0a1430"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".45" r=".5"><stop offset="0" stop-color="#ffb454" stop-opacity=".32"/><stop offset="1" stop-color="#ffb454" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect x="4" y="4" width="72" height="72" rx="17" fill="url(#bg)"/>
+  <circle cx="40" cy="38" r="26" fill="url(#glow)"/>
+  <rect x="24" y="24" width="32" height="32" rx="6" fill="none" stroke="#f2f5fa" stroke-width="3.4"/>
+  <path d="M32,17 v7 M40,17 v7 M48,17 v7 M32,56 v7 M40,56 v7 M48,56 v7 M17,32 h7 M17,40 h7 M17,48 h7 M56,32 h7 M56,40 h7 M56,48 h7" fill="none" stroke="#f2f5fa" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M40,31 v11" fill="none" stroke="#ffb454" stroke-width="4.2" stroke-linecap="round"/>
+  <circle cx="40" cy="48.6" r="2.6" fill="#ffb454"/>
+</svg>
