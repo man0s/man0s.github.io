@@ -29,9 +29,9 @@ So I wanted something that asks one question, *how does it taste?*, and gives **
 
 <figure>
   <ol class="shots">
-    <li><img src="/blog/kaimaki/pour.webp" width="750" height="1667" alt="An espresso running from a bottomless portafilter into a double-walled glass, with a timer at 17.8 seconds."><b>Pull</b> It times the shot</li>
-    <li><img src="/blog/kaimaki/taste.webp" width="750" height="1667" alt="A map from sour to bitter and thin to strong, with a dot on the sour side."><b>Taste</b> You say what you got</li>
-    <li><img src="/blog/kaimaki/advice.webp" width="750" height="1667" alt="The advice: grind finer, from 2.25 to 2, with the reason."><b>Change</b> One thing, and why</li>
+    <li><img src="/blog/kaimaki/pour.webp" srcset="/blog/kaimaki/pour-400.webp 400w, /blog/kaimaki/pour.webp 750w" sizes="(max-width: 46rem) 30vw, (max-width: 74rem) 14rem, 20vw" width="750" height="1667" alt="An espresso running from a bottomless portafilter into a double-walled glass, with a timer at 17.8 seconds."><b>Pull</b> It times the shot</li>
+    <li><img src="/blog/kaimaki/taste.webp" srcset="/blog/kaimaki/taste-400.webp 400w, /blog/kaimaki/taste.webp 750w" sizes="(max-width: 46rem) 30vw, (max-width: 74rem) 14rem, 20vw" width="750" height="1667" alt="A map from sour to bitter and thin to strong, with a dot on the sour side."><b>Taste</b> You say what you got</li>
+    <li><img src="/blog/kaimaki/advice.webp" srcset="/blog/kaimaki/advice-400.webp 400w, /blog/kaimaki/advice.webp 750w" sizes="(max-width: 46rem) 30vw, (max-width: 74rem) 14rem, 20vw" width="750" height="1667" alt="The advice: grind finer, from 2.25 to 2, with the reason."><b>Change</b> One thing, and why</li>
   </ol>
   <figcaption>The whole idea in three screens. This shot ran in 20 seconds and was a bit sour, so: grind finer.</figcaption>
 </figure>
@@ -49,9 +49,9 @@ And it isn't only espresso.
 
 <figure>
   <ul class="trio">
-    <li><img src="/blog/kaimaki/freddo.webp" width="750" height="1667" loading="lazy" alt="A freddo espresso over ice in a tall double-walled glass, with its recipe below."><b>Freddo</b> Espresso, cappuccino and frappé, with timers for the frother and a dose you set in grams</li>
-    <li><img src="/blog/kaimaki/greek.webp" width="750" height="1667" loading="lazy" alt="Greek coffee rising in a copper briki over a blue flame."><b>Greek</b> On the stove or in hot sand, one to four cups, from sketos (no sugar) to glykos (sweet), with a warning before the foam rises</li>
-    <li><img src="/blog/kaimaki/progress.webp" width="750" height="1667" loading="lazy" alt="A chart of recent shots settling between sour and bitter, with the beans and shots left."><b>Progress</b> Your shots settling between sour and bitter, bag by bag, and how many are left in it</li>
+    <li><img src="/blog/kaimaki/freddo.webp" srcset="/blog/kaimaki/freddo-400.webp 400w, /blog/kaimaki/freddo.webp 750w" sizes="(max-width: 46rem) 30vw, (max-width: 74rem) 14rem, 20vw" width="750" height="1667" loading="lazy" alt="A freddo espresso over ice in a tall double-walled glass, with its recipe below."><b>Freddo</b> Espresso, cappuccino and frappé, with timers for the frother and a dose you set in grams</li>
+    <li><img src="/blog/kaimaki/greek.webp" srcset="/blog/kaimaki/greek-400.webp 400w, /blog/kaimaki/greek.webp 750w" sizes="(max-width: 46rem) 30vw, (max-width: 74rem) 14rem, 20vw" width="750" height="1667" loading="lazy" alt="Greek coffee rising in a copper briki over a blue flame."><b>Greek</b> On the stove or in hot sand, one to four cups, from sketos (no sugar) to glykos (sweet), with a warning before the foam rises</li>
+    <li><img src="/blog/kaimaki/progress.webp" srcset="/blog/kaimaki/progress-400.webp 400w, /blog/kaimaki/progress.webp 750w" sizes="(max-width: 46rem) 30vw, (max-width: 74rem) 14rem, 20vw" width="750" height="1667" loading="lazy" alt="A chart of recent shots settling between sour and bitter, with the beans and shots left."><b>Progress</b> Your shots settling between sour and bitter, bag by bag, and how many are left in it</li>
   </ul>
   <figcaption>The same idea, warmed up or iced. Every drink remembers what you settled on, so you can go back to it with one tap.</figcaption>
 </figure>
@@ -112,8 +112,8 @@ It's a small setup, and it's enough to make a very good espresso. It's also enou
 
 <figure>
   <ul class="photos">
-    <li><img src="/blog/kaimaki/origami.webp" width="1000" height="1250" loading="lazy" alt="A white takeaway cup that says Origami, follow the dino, held up in a car in front of a sunny street in Patras."><b>The reason</b> El Salvador Pacamara from Origami in Patras, my favourite coffee shop. This cup is why I started making coffee at home</li>
-    <li><img src="/blog/kaimaki/my-freddo.webp" width="1000" height="1250" loading="lazy" alt="A freddo espresso with a thick layer of foam in a double-walled glass."><b>The result</b> My own freddo espresso, at home in Germany</li>
+    <li><img src="/blog/kaimaki/origami.webp" srcset="/blog/kaimaki/origami-600.webp 600w, /blog/kaimaki/origami.webp 1000w" sizes="(max-width: 46rem) 45vw, (max-width: 74rem) 21rem, 31vw" width="1000" height="1250" loading="lazy" alt="A white takeaway cup that says Origami, follow the dino, held up in a car in front of a sunny street in Patras."><b>The reason</b> El Salvador Pacamara from Origami in Patras, my favourite coffee shop. This cup is why I started making coffee at home</li>
+    <li><img src="/blog/kaimaki/my-freddo.webp" srcset="/blog/kaimaki/my-freddo-600.webp 600w, /blog/kaimaki/my-freddo.webp 1000w" sizes="(max-width: 46rem) 45vw, (max-width: 74rem) 21rem, 31vw" width="1000" height="1250" loading="lazy" alt="A freddo espresso with a thick layer of foam in a double-walled glass."><b>The result</b> My own freddo espresso, at home in Germany</li>
   </ul>
   <figcaption>The example beans in Kaimaki are called El Salvador Pacamara. Now you know why.</figcaption>
 </figure>

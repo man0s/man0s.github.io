@@ -17,8 +17,8 @@ But I knew the idea was good. That's the annoying part. A bad idea lets you slee
 
 <figure>
   <ol class="shots">
-    <li><img src="/blog/calchas/first.webp" width="750" height="1176" alt="The first Calchas: a black list of people under a blue bar with a search field."><b>2013</b> The original, from before my thesis</li>
-    <li><img src="/blog/calchas/thesis.webp" width="749" height="1174" alt="The thesis version: a light grey list of people, each with the app last used to reach them."><b>2022</b> My thesis: messengers join in</li>
+    <li><img src="/blog/calchas/first.webp" srcset="/blog/calchas/first-400.webp 400w, /blog/calchas/first.webp 750w" sizes="(max-width: 46rem) 30vw, (max-width: 74rem) 14rem, 20vw" width="750" height="1176" alt="The first Calchas: a black list of people under a blue bar with a search field."><b>2013</b> The original, from before my thesis</li>
+    <li><img src="/blog/calchas/thesis.webp" srcset="/blog/calchas/thesis-400.webp 400w, /blog/calchas/thesis.webp 749w" sizes="(max-width: 46rem) 30vw, (max-width: 74rem) 14rem, 20vw" width="749" height="1174" alt="The thesis version: a light grey list of people, each with the app last used to reach them."><b>2022</b> My thesis: messengers join in</li>
     <li><img src="/blog/calchas/new.webp" width="504" height="790" alt="The new Calchas: eight suggested people, some with a reason such as Missed call or Usual time."><b>2026</b> The comeback: it learns</li>
   </ol>
   <figcaption>Three generations of Calchas. Private details are covered, and the names in the new one are made up.</figcaption>
