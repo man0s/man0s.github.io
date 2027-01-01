@@ -1,6 +1,7 @@
 ---
 title: The PC that never really shut down
-description: My friend's PC kept blue-screening. The event log blamed amdppm.sys, and every crash came after a start that only looked like a fresh one.
+searchTitle: "amdppm.sys blue screens and Fast Startup"
+description: My friend's PC kept blue-screening with 0xD1 and 0x1E. The event log blamed amdppm.sys, and every crash came after a Fast Startup.
 date: 2027-01-01
 tags: [windows, bsod, amdppm, troubleshooting]
 image: /blog/bsod/preview.png

@@ -4,7 +4,7 @@ import sitemap from "@astrojs/sitemap";
 export default defineConfig({
   site: "https://man0s.github.io",
   // The two apps live in their own repositories, but under this address, so the sitemap can list them too.
-  integrations: [sitemap({ customPages: ["https://man0s.github.io/kaimaki/", "https://man0s.github.io/calchas/"] })],
+  integrations: [sitemap({ filter: (page) => !page.includes("/blog/tags/"), customPages: ["https://man0s.github.io/kaimaki/", "https://man0s.github.io/calchas/"] })],
   fonts: [
     {
       provider: fontProviders.local(),

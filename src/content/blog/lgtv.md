@@ -1,5 +1,6 @@
 ---
 title: LG patched the patch. So did I.
+searchTitle: "Rooting an LG webOS 7 TV with SlopBro"
 description: LG closed the jsserver hole twice. My TV is rooted anyway, thanks to a race condition and a small patch of my own.
 date: 2026-11-29
 tags: [webos, lg, rooting, security]

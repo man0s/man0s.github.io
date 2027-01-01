@@ -6,6 +6,10 @@ import { names, weathers } from "../weather";
 
 interface Props {
   title?: string;
+  /** Replaces the title in the browser tab and search results. */
+  searchTitle?: string;
+  /** Keeps the page out of search results. Its links are still followed. */
+  noindex?: boolean;
   description: string;
   type?: "website" | "article";
   image?: string;
@@ -13,6 +17,8 @@ interface Props {
 }
 const {
   title,
+  searchTitle,
+  noindex = false,
   description,
   type = "website",
   image: imagePath = "/og.png",
@@ -34,7 +40,8 @@ const image = new URL(imagePath, Astro.site);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{fullTitle}</title>
+    <title>{searchTitle ? `${searchTitle} | Manos Katefidis` : fullTitle}</title>
+    {noindex && <meta name="robots" content="noindex, follow" />}
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta name="theme-color" content={weathers.daylight.bg} />

@@ -1,5 +1,6 @@
 ---
 title: The espresso passed every test except mine
+searchTitle: "Kaimaki: dial in espresso by taste"
 description: 18 grams in, 36 out, 28 seconds, and still sour. Or bitter. So I built Kaimaki, a coffee app that asks how it tastes.
 date: 2026-12-31
 tags: [kaimaki, coffee, android, webgl]

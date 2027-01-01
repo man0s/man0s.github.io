@@ -12,7 +12,7 @@ export async function getStaticPaths() {
 const { tag } = Astro.params;
 const { flights } = Astro.props;
 ---
-<Page title={`#${tag}`} description={`Posts about ${tag} by Emmanouil “Manos” Katefidis.`}>
+<Page noindex title={`#${tag}`} description={`Posts about ${tag} by Emmanouil “Manos” Katefidis.`}>
   <h1>#{tag}</h1>
   <ul class="passes">
     {flights.map(({ post, flight }) => <BoardingPass post={post} flight={flight} />)}

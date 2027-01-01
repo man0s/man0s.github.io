@@ -18,11 +18,13 @@ const person = {
   worksFor: { "@type": "Organization", name: "Mercedes-Benz Group AG" },
   sameAs: ["https://www.linkedin.com/in/man0s", "https://github.com/man0s"],
 };
+/** The name search engines may show above the address. */
+const site = { "@context": "https://schema.org", "@type": "WebSite", name: "Manos Katefidis", url: "https://man0s.github.io/" };
 ---
 <Base
   description="Emmanouil “Manos” Katefidis is a Solutions Architect at Mercedes-Benz in Stuttgart, working on cloud platforms."
 >
-  <script is:inline type="application/ld+json" slot="head" set:html={JSON.stringify(person)} />
+  <script is:inline type="application/ld+json" slot="head" set:html={JSON.stringify([person, site])} />
   <Header />
   <main class="flight">
     <h1>{motto.map((line, i) => <Fragment><span class:list={{ punch: i === motto.length - 1 }}>{line}</span>{" "}</Fragment>)}</h1>

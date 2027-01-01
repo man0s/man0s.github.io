@@ -1,5 +1,6 @@
 ---
 title: My thesis was haunting me
+searchTitle: "Calchas: an app that predicts who you call"
 description: It predicted who you would call next, then sat untouched for almost five years. This Christmas I had free time and an AI.
 date: 2026-12-30
 tags: [calchas, ai, android, thesis]

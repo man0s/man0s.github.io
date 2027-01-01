@@ -23,7 +23,7 @@ const article = {
   author: { "@type": "Person", name: "Emmanouil Katefidis", url: new URL("/", Astro.site).href },
 };
 ---
-<Page title={post.data.title} description={post.data.description} type="article" image={post.data.image} imageAlt={post.data.imageAlt}>
+<Page title={post.data.title} searchTitle={post.data.searchTitle} description={post.data.description} type="article" image={post.data.image} imageAlt={post.data.imageAlt}>
   <Fragment slot="head">
     <meta property="article:published_time" content={article.datePublished} />
     {tags.map((tag) => <meta property="article:tag" content={tag} />)}
